@@ -72,6 +72,7 @@ function App() {
     [filter],
   );
 
+  // Formspree contact form submission
   async function handleContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormStatus("");
@@ -79,42 +80,42 @@ function App() {
 
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
 
     try {
-      if (endpoint) {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          body: formData,
-          headers: { Accept: "application/json" },
-        });
+      const response = await fetch("https://formspree.io/f/mdezayen", {
+        method: "POST",
+        body: formData,
+        headers: {
+          Accept: "application/json",
+        },
+      });
 
-        if (!response.ok) {
-          throw new Error("Message could not be sent. Please try again.");
+      if (!response.ok) {
+        let errorMessage = "Message could not be sent. Please try again.";
+
+        try {
+          const result = await response.json();
+
+          if (result?.errors?.length) {
+            errorMessage = result.errors
+              .map((item: { message?: string }) => item.message)
+              .filter(Boolean)
+              .join(" ");
+          }
+        } catch {
+          // Keep the default error message if the response is not JSON.
         }
 
-        setFormStatus("Thanks! Your message has been sent.");
-        form.reset();
-      } else if (profile.email) {
-        const subject = encodeURIComponent(
-          String(formData.get("subject") || "Portfolio contact"),
-        );
-        const body = encodeURIComponent(
-          `Name: ${formData.get("name")}\nEmail: ${formData.get("email")}\n\n${formData.get("message")}`,
-        );
-
-        window.location.href =
-          `mailto:${profile.email}?subject=${subject}&body=${body}`;
-
-        setFormStatus("Your email app should open with the message ready to send.");
-      } else {
-        setFormStatus(
-          "Contact form is not connected yet. Add a Formspree endpoint in your .env file or add your email in src/data.ts.",
-        );
+        throw new Error(errorMessage);
       }
+
+      setFormStatus("Thanks! Your message has been sent successfully.");
+      form.reset();
     } catch (error) {
       setFormStatus(
-        error instanceof Error ? error.message : "Something went wrong.",
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
       );
     } finally {
       setFormBusy(false);
@@ -189,6 +190,7 @@ function App() {
               <a className="button button-primary" href="#projects">
                 Explore my work <ArrowUpRight size={17} />
               </a>
+
               <a className="button button-secondary" href="/resume.pdf" download>
                 <Download size={17} /> Download résumé
               </a>
@@ -200,20 +202,23 @@ function App() {
                   <Github size={18} /> GitHub
                 </a>
               )}
+
               {profile.linkedinUrl && (
                 <a href={profile.linkedinUrl} target="_blank" rel="noreferrer">
                   <Linkedin size={18} /> LinkedIn
                 </a>
               )}
+
               {profile.email && (
-  <a
-    href={`https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(profile.email)}`}
-    target="_blank"
-    rel="noreferrer"
-  >
-    <Mail size={18} /> Email
-  </a>
-)}
+                <a
+                  href={`https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(profile.email)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Mail size={18} /> Email
+                </a>
+              )}
+
               <span><MapPin size={16} /> {profile.location}</span>
             </div>
           </motion.div>
@@ -250,6 +255,7 @@ function App() {
             <div className="floating-chip chip-code">
               <Code2 size={16} /> Code with purpose
             </div>
+
             <div className="floating-chip chip-ai">
               <Sparkles size={16} /> Curious about AI
             </div>
@@ -260,108 +266,108 @@ function App() {
           </a>
         </section>
 
-        
-<section className="section-wrap content-section" id="about">
-  <SectionHeading
-    number="01"
-    title="About Me"
-    subtitle="A curious mind, a passion for technology and a commitment to continuous learning."
-  />
+        <section className="section-wrap content-section" id="about">
+          <SectionHeading
+            number="01"
+            title="About Me"
+            subtitle="A curious mind, a passion for technology and a commitment to continuous learning."
+          />
 
-  <div className="about-grid">
-    <div className="about-lead">
-      <p className="large-copy">
-        Passionate about turning{" "}
-        <span className="gradient-text">ideas into real-world solutions</span>{" "}
-        through technology.
-      </p>
-    </div>
-
-    <div className="about-body">
-      <p>
-        I am Mounika, a Computer Science and Engineering undergraduate
-        at SRM University-AP. I have a strong interest in software
-        development, Artificial Intelligence and Data Analytics.
-      </p>
-
-      <p>
-        I enjoy exploring new technologies, solving programming
-        problems and building practical applications. Through
-        academic projects, internships and hackathons, I am
-        continuously developing my technical knowledge and
-        problem-solving abilities.
-      </p>
-
-      <p>
-        My goal is to grow as a software professional by learning
-        continuously, collaborating with others and creating
-        technology-driven solutions that make a meaningful difference.
-      </p>
-
-      <div className="about-stats">
-        <div>
-          <strong>2024–28</strong>
-          <span>Academic journey</span>
-        </div>
-        <div>
-          <strong>3</strong>
-          <span>Core interest areas</span>
-        </div>
-        <div>
-          <strong>∞</strong>
-          <span>Learning mindset</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-        
-<section className="section-wrap content-section" id="skills">
-  <SectionHeading
-    number="02"
-    title="Technical Skills"
-    subtitle="Technologies and tools I use, practice and continue to improve."
-  />
-
-  <div className="skills-grid">
-    {["Programming", "Data & Analytics", "Web Development", "Tools"].map(
-      (group, index) => {
-        const groupSkills = skills.filter(
-          (skill) => skill.group === group ||
-            (group === "Data & Analytics" && skill.group === "Data")
-        );
-
-        return (
-          <motion.div
-            className="skill-card"
-            key={group}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: index * 0.08 }}
-          >
-            <div className="skill-top">
-              <span>{group}</span>
-              <small>{groupSkills.length} skills</small>
+          <div className="about-grid">
+            <div className="about-lead">
+              <p className="large-copy">
+                Passionate about turning{" "}
+                <span className="gradient-text">ideas into real-world solutions</span>{" "}
+                through technology.
+              </p>
             </div>
 
-            <div className="tag-list">
-              {groupSkills.map((skill) => (
-                <span key={skill.name}>{skill.name}</span>
-              ))}
-            </div>
-          </motion.div>
-        );
-      }
-    )}
-  </div>
+            <div className="about-body">
+              <p>
+                I am Mounika, a Computer Science and Engineering undergraduate
+                at SRM University-AP. I have a strong interest in software
+                development, Artificial Intelligence and Data Analytics.
+              </p>
 
-  <p className="small-note">
-    I continuously strengthen my technical skills through hands-on
-    projects, practice and learning.
-  </p>
-</section>
+              <p>
+                I enjoy exploring new technologies, solving programming
+                problems and building practical applications. Through
+                academic projects, internships and hackathons, I am
+                continuously developing my technical knowledge and
+                problem-solving abilities.
+              </p>
+
+              <p>
+                My goal is to grow as a software professional by learning
+                continuously, collaborating with others and creating
+                technology-driven solutions that make a meaningful difference.
+              </p>
+
+              <div className="about-stats">
+                <div>
+                  <strong>2024–28</strong>
+                  <span>Academic journey</span>
+                </div>
+
+                <div>
+                  <strong>3</strong>
+                  <span>Core interest areas</span>
+                </div>
+
+                <div>
+                  <strong>∞</strong>
+                  <span>Learning mindset</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section-wrap content-section" id="skills">
+          <SectionHeading
+            number="02"
+            title="Technical Skills"
+            subtitle="Technologies and tools I use, practice and continue to improve."
+          />
+
+          <div className="skills-grid">
+            {["Programming", "Data & Analytics", "Web Development", "Tools"].map(
+              (group, index) => {
+                const groupSkills = skills.filter(
+                  (skill) => skill.group === group ||
+                    (group === "Data & Analytics" && skill.group === "Data")
+                );
+
+                return (
+                  <motion.div
+                    className="skill-card"
+                    key={group}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.08 }}
+                  >
+                    <div className="skill-top">
+                      <span>{group}</span>
+                      <small>{groupSkills.length} skills</small>
+                    </div>
+
+                    <div className="tag-list">
+                      {groupSkills.map((skill) => (
+                        <span key={skill.name}>{skill.name}</span>
+                      ))}
+                    </div>
+                  </motion.div>
+                );
+              }
+            )}
+          </div>
+
+          <p className="small-note">
+            I continuously strengthen my technical skills through hands-on
+            projects, practice and learning.
+          </p>
+        </section>
 
         <section className="section-wrap content-section" id="journey">
           <SectionHeading
@@ -373,6 +379,7 @@ function App() {
           <div className="journey-grid">
             <div className="journey-column">
               <h3><GraduationCap size={20} /> EDUCATION</h3>
+
               {education.map((item) => (
                 <TimelineItem key={item.title} {...item} />
               ))}
@@ -380,6 +387,7 @@ function App() {
 
             <div className="journey-column">
               <h3><BriefcaseBusiness size={20} /> EXPERIENCE</h3>
+
               {experience.map((item) => (
                 <TimelineItem
                   key={`${item.title}-${item.organization}`}
@@ -391,6 +399,7 @@ function App() {
 
           <div className="achievements-panel">
             <h3><Trophy size={20} /> ACHIEVEMENTS & HIGHLIGHTS</h3>
+
             <div className="achievement-list">
               {achievements.map((item) => (
                 <div key={item}>
@@ -441,6 +450,7 @@ function App() {
                 <div className="project-content">
                   <div className="project-title-row">
                     <h3>{project.title}</h3>
+
                     {project.github && (
                       <a
                         href={project.github}
@@ -456,7 +466,9 @@ function App() {
                   <p>{project.description}</p>
 
                   <div className="tag-list">
-                    {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
+                    {project.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
                   </div>
                 </div>
               </motion.article>
@@ -512,21 +524,23 @@ function App() {
               <p className="large-copy">
                 Let's make something <span className="gradient-text">meaningful.</span>
               </p>
+
               <p>
                 I am open to conversations about internships, collaborations,
                 projects and learning opportunities.
               </p>
 
               {profile.email && (
-  <a
-    className="contact-link"
-    href={`https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(profile.email)}`}
-    target="_blank"
-    rel="noreferrer"
-  >
-    <Mail size={18} /> {profile.email} <ArrowUpRight size={16} />
-  </a>
-)}
+                <a
+                  className="contact-link"
+                  href={`https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(profile.email)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Mail size={18} /> {profile.email} <ArrowUpRight size={16} />
+                </a>
+              )}
+
               {profile.linkedinUrl && (
                 <a
                   className="contact-link"
@@ -545,6 +559,7 @@ function App() {
                   Your name
                   <input name="name" placeholder="Your name" required />
                 </label>
+
                 <label>
                   Email address
                   <input name="email" type="email" placeholder="you@example.com" required />
@@ -576,6 +591,7 @@ function App() {
           <span className="brand-mark">M.</span>
           <span>MOUNIKA<span className="brand-dot">.</span></span>
         </a>
+
         <span>Designed & built with curiosity. © {new Date().getFullYear()} Mounika.</span>
         <a href="#home">BACK TO TOP ↑</a>
       </footer>
